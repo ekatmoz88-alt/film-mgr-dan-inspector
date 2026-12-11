@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10120c">
+  <title>FilmMgr DAN Inspector</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><div><p class="eyebrow">FILM MANAGER · FILE INSPECTION</p><h1>FilmMgr <span>DAN</span> Inspector</h1><p class="sub">Локальный просмотр и структурная проверка файлов .dan</p></div><div class="version">JS TOOL / 0.1.0</div></header>
+    <section class="drop" id="drop">
+      <input id="file" type="file" accept=".dan,.txt">
+      <div class="drop-mark">.DAN</div><h2>Открой файл измерения</h2><p>Перетащи файл сюда или выбери его на компьютере.</p>
+      <label class="choose" for="file">Выбрать файл</label><p class="privacy">Файл обрабатывается в браузере и никуда не отправляется.</p>
+    </section>
+    <section id="workspace" hidden>
+      <div class="filebar"><div><p class="eyebrow">ТЕКУЩИЙ ФАЙЛ</p><strong id="filename">—</strong><small id="encoding"></small></div><button id="reset" class="ghost">Закрыть</button></div>
+      <div class="stats" id="stats"></div>
+      <div class="columns"><section class="panel"><div class="panel-head"><h2>Проверка</h2><span id="status" class="status">—</span></div><div id="issues"></div></section>
+      <section class="panel"><div class="panel-head"><h2>Секции и параметры</h2><div class="actions"><button id="json">JSON</button><button id="csv">CSV</button></div></div><div id="sections"></div></section></div>
+      <section class="panel raw"><div class="panel-head"><h2>Исходный текст</h2><span class="muted">только чтение</span></div><pre id="source"></pre></section>
+    </section>
+    <footer>FilmMgr DAN Inspector · локальный анализ · без изменения исходного файла</footer>
+  </main>
+  <script type="module" src="./src/app.js"></script>
+</body></html>
