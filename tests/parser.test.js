@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseDan, toRows, toCsv, decodeDanBuffer, getReperPoints } from "../src/parser.js";
+import { parseDan, toRows, toCsv, decodeDanBuffer, getReperPoints, getFilmLayers } from "../src/parser.js";
 
 test("parses sections and key/value parameters", () => {
   const parsed = parseDan("[Main]\nSpace=1\n[Films]\nFilmsCount=1\nEquivalent=1\nN1=1,5\nH1=20");
@@ -137,4 +137,18 @@ test("decodes Windows-1251 input and reports the detected encoding", () => {
   const decoded = decodeDanBuffer(bytes);
   assert.equal(decoded.encoding, "Windows-1251");
   assert.equal(decoded.text, "[Main]\nSpace=Воздух");
+});
+
+
+test("builds a display-only layer summary from MaterialN and HN fields", () => {
+  const parsed = parseDan("[Main]\n[Films]\nFilmsCount=2\nEquivalent=0\nMaterial1=PbF2\nH1=3,556\nMaterial2=Воздух\nH2=5");
+  assert.deepEqual(getFilmLayers(parsed), [
+    { number: 1, material: "PbF2", thickness: "3,556" },
+    { number: 2, material: "Воздух", thickness: "5" }
+  ]);
+});
+
+test("keeps missing layer fields visible instead of inventing values", () => {
+  const parsed = parseDan("[Main]\n[Films]\nFilmsCount=1\nEquivalent=0");
+  assert.deepEqual(getFilmLayers(parsed), [{ number: 1, material: null, thickness: null }]);
 });
