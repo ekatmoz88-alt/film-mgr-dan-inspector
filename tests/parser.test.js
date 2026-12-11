@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseDan, toRows, toCsv } from "../src/parser.js";
+import { parseDan, toRows, toCsv, decodeDanBuffer } from "../src/parser.js";
 
 test("parses sections and key/value parameters", () => {
   const parsed = parseDan("[Main]\nSpace=1\n[Films]\nFilmsCount=1\nEquivalent=1\nN1=1,5\nH1=20");
@@ -114,4 +114,18 @@ test("regression: five-layer results file with Equivalent=0 and 200 Reper parame
   assert.equal(parsed.issues.filter(x => x.level === "info").length, 2);
   assert.ok(toRows(parsed).some(x => x.section === "Reper" && x.key === "8.000_Weight"));
   assert.match(toCsv(parsed), /"Reper","8\.000_Weight","1"/);
+});
+
+\ntest("decodes UTF-8 input without changing its text", () => {
+  const bytes = new TextEncoder().encode("[Main]\\nSpace=Воздух");
+  const decoded = decodeDanBuffer(bytes);
+  assert.equal(decoded.encoding, "UTF-8");
+  assert.equal(decoded.text, "[Main]\\nSpace=Воздух");
+});
+
+test("decodes Windows-1251 input and reports the detected encoding", () => {
+  const bytes = new Uint8Array([0x5B, 0x4D, 0x61, 0x69, 0x6E, 0x5D, 0x0A, 0x53, 0x70, 0x61, 0x63, 0x65, 0x3D, 0xC2, 0xEE, 0xE7, 0xE4, 0xF3, 0xF5]);
+  const decoded = decodeDanBuffer(bytes);
+  assert.equal(decoded.encoding, "Windows-1251");
+  assert.equal(decoded.text, "[Main]\\nSpace=Воздух");
 });
