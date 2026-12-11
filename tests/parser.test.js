@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseDan, toRows, toCsv, decodeDanBuffer } from "../src/parser.js";
+import { parseDan, toRows, toCsv, decodeDanBuffer, getReperPoints } from "../src/parser.js";
 
 test("parses sections and key/value parameters", () => {
   const parsed = parseDan("[Main]\nSpace=1\n[Films]\nFilmsCount=1\nEquivalent=1\nN1=1,5\nH1=20");
@@ -57,6 +57,15 @@ test("preserves unknown section parameters and decimal commas in exports", () =>
   assert.match(toCsv(parsed), /1,52/);
 });
 
+test("extracts sorted numeric Reper pairs and ignores companion fields", () => {
+  const parsed = parseDan("[Main]\n[Films]\nFilmsCount=0\n[Reper]\n4,0=25,5\n2.0=10\n2.0_Weight=1\ninvalid=9");
+  assert.deepEqual(getReperPoints(parsed), [{ x: 2, y: 10 }, { x: 4, y: 25.5 }]);
+});
+
+test("returns no chart points when Reper is absent or has no numeric pairs", () => {
+  assert.deepEqual(getReperPoints(parseDan("[Main]\n[Films]\nFilmsCount=0")), []);
+  assert.deepEqual(getReperPoints(parseDan("[Main]\n[Films]\nFilmsCount=0\n[Reper]\n2.0_Weight=1")), []);
+});
 
 test("regression: five-layer results file with Equivalent=0 and 200 Reper parameters", () => {
   const reper = Array.from({ length: 100 }, (_, i) => {
@@ -115,7 +124,6 @@ test("regression: five-layer results file with Equivalent=0 and 200 Reper parame
   assert.ok(toRows(parsed).some(x => x.section === "Reper" && x.key === "8.000_Weight"));
   assert.match(toCsv(parsed), /"Reper","8\.000_Weight","1"/);
 });
-
 
 test("decodes UTF-8 input without changing its text", () => {
   const bytes = new TextEncoder().encode("[Main]\nSpace=Воздух");
