@@ -25,7 +25,10 @@ export function parseDan(text) {
   const issues = [];
   for (const required of ["Main", "Films"]) {
     if (!sections[required]) {
-      issues.push({ level: "error", message: \`Отсутствует обязательная секция [\${required}].\` });
+      issues.push({
+        level: "error",
+        message: "Отсутствует обязательная секция [" + required + "]."
+      });
     }
   }
 
@@ -53,11 +56,17 @@ export function parseDan(text) {
     }
 
     for (let i = 1; i <= count; i++) {
-      if (equivalent === 1 && sections.Films[\`N\${i}\`] === undefined) {
-        issues.push({ level: "warning", message: \`Не найден параметр Films.N\${i} при Equivalent=1.\` });
+      if (equivalent === 1 && sections.Films["N" + i] === undefined) {
+        issues.push({
+          level: "warning",
+          message: "Не найден параметр Films.N" + i + " при Equivalent=1."
+        });
       }
-      if (sections.Films[\`H\${i}\`] === undefined) {
-        issues.push({ level: "warning", message: \`Не найден параметр Films.H\${i}.\` });
+      if (sections.Films["H" + i] === undefined) {
+        issues.push({
+          level: "warning",
+          message: "Не найден параметр Films.H" + i + "."
+        });
       }
     }
   }
@@ -71,7 +80,10 @@ export function parseDan(text) {
           message: "Пустой комментарий [Main] Comment — оставлен без значения."
         });
       } else {
-        issues.push({ level: "warning", message: \`Пустое значение: [\${section}] \${key}.\` });
+        issues.push({
+          level: "warning",
+          message: "Пустое значение: [" + section + "] " + key + "."
+        });
       }
     }
   }
@@ -88,7 +100,7 @@ export function parseDan(text) {
     if (!knownSections.includes(name)) {
       issues.push({
         level: "info",
-        message: \`Неизвестная секция [\${name}] — сохранена без интерпретации.\`
+        message: "Неизвестная секция [" + name + "] — сохранена без интерпретации."
       });
     }
   }
