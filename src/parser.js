@@ -81,6 +81,21 @@ export function parseDan(text) {
   return { sections, issues, lineCount: lines.length, filmCount: Number.isFinite(count) ? count : null };
 }
 
+// Extract only plain numeric keys from [Reper]. Companion fields such as
+// "2.000_Weight" are deliberately excluded because their meaning differs.
+export function getReperPoints(parsed) {
+  const reper = parsed?.sections?.Reper;
+  if (!reper) return [];
+  return Object.entries(reper)
+    .filter(([key]) => /^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(key.trim()))
+    .map(([key, value]) => ({
+      x: Number(key.trim().replace(",", ".")),
+      y: Number(String(value).trim().replace(",", "."))
+    }))
+    .filter(point => Number.isFinite(point.x) && Number.isFinite(point.y))
+    .sort((a, b) => a.x - b.x);
+}
+
 export function toRows(parsed) {
   return Object.entries(parsed.sections).flatMap(([section, values]) =>
     Object.entries(values).map(([key, value]) => ({ section, key, value }))
