@@ -56,3 +56,62 @@ test("preserves unknown section parameters and decimal commas in exports", () =>
   assert.ok(toRows(parsed).some(x => x.section === "Reper" && x.key === "2.000"));
   assert.match(toCsv(parsed), /1,52/);
 });
+
+
+test("regression: five-layer results file with Equivalent=0 and 200 Reper parameters", () => {
+  const reper = Array.from({ length: 100 }, (_, i) => {
+    const value = (2 + i * (6 / 99)).toFixed(3);
+    return value + "=50\n" + value + "_Weight=1";
+  }).join("\n");
+  const source = [
+    "[Main]",
+    "Space=Воздух",
+    "Block=CaF2 1 мм 0.3-15vrv",
+    "LambdaMain=1",
+    "LambdaB=2",
+    "LambdaE=8",
+    "Lambdamkm=1",
+    "SpectrPoints=100",
+    "Comment=",
+    "[Films]",
+    "FilmsCount=5",
+    "Equivalent=0",
+    "Optical_Thickness=1",
+    "Material1=PbF2",
+    "H1=3.55699450151346",
+    "Material2=Селенид цинка",
+    "H2=2.00649230601417",
+    "Material3=NaF-пленка",
+    "H3=0.409557441788915",
+    "Material4=Te",
+    "H4=2.67210767247461",
+    "Material5=Воздух",
+    "H5=5",
+    "[Modes]",
+    "CalcSpectr=0",
+    "NormalAngle=1",
+    "OptMirror=1",
+    "VarH=100",
+    "VarN=10",
+    "MinVarN=1.2",
+    "MaxVarN=5",
+    "MinVarH=0.05",
+    "MaxVarH=5",
+    "[Reper]",
+    reper,
+    "[AngleParams]",
+    "Angle=45",
+    "Sigma=45",
+    "PolType=4"
+  ].join("\n");
+
+  const parsed = parseDan(source);
+  assert.equal(Object.keys(parsed.sections).length, 5);
+  assert.equal(parsed.filmCount, 5);
+  assert.equal(Object.keys(parsed.sections.Reper).length, 200);
+  assert.equal(parsed.sections.Films.H5, "5");
+  assert.ok(!parsed.issues.some(x => x.level === "error" || x.level === "warning"));
+  assert.equal(parsed.issues.filter(x => x.level === "info").length, 2);
+  assert.ok(toRows(parsed).some(x => x.section === "Reper" && x.key === "8.000_Weight"));
+  assert.match(toCsv(parsed), /"Reper","8\.000_Weight","1"/);
+});
