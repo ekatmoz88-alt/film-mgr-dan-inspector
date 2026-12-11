@@ -3,7 +3,7 @@
 A small browser-based JavaScript utility for inspecting Film Manager `.dan` text files.
 
 ## Features
-- Reads UTF-8 and Windows-1251 (CP1251) text.
+- Detects and decodes UTF-8 and Windows-1251 (CP1251) input; both paths have automated tests.
 - Displays sections and key/value parameters.
 - Checks basic structure: `[Main]`, `[Films]`, `FilmsCount`, and indexed film fields.
 - Checks `N1..Nn` only when `Films.Equivalent=1`; checks `H1..Hn` for each declared film.

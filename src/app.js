@@ -1,10 +1,10 @@
-import {parseDan,toRows,toCsv} from "./parser.js";
+import {parseDan,toRows,toCsv,decodeDanBuffer} from "./parser.js";
 const $ = id => document.getElementById(id); let current = null; let currentName = "";
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function download(name, content, type) { const a=document.createElement("a"); const url=URL.createObjectURL(new Blob([content],{type})); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url); }
 async function openFile(file) {
-  const buffer=await file.arrayBuffer(); let text, encoding="UTF-8";
-  try { text=new TextDecoder("utf-8",{fatal:true}).decode(buffer); } catch { text=new TextDecoder("windows-1251").decode(buffer); encoding="Windows-1251"; }
+  const buffer=await file.arrayBuffer();
+  const {text,encoding}=decodeDanBuffer(buffer);
   current=parseDan(text); currentName=file.name; $("filename").textContent=file.name; $("encoding").textContent=encoding+" · "+current.lineCount+" строк";
   $("source").textContent=text; $("workspace").hidden=false; $("drop").hidden=true;
   const error=current.issues.filter(x=>x.level==="error").length, warn=current.issues.filter(x=>x.level==="warning").length;
