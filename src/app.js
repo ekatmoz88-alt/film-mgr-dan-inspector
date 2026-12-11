@@ -1,9 +1,22 @@
-import {parseDan,toRows,toCsv,decodeDanBuffer,getReperPoints} from "./parser.js";
+import {parseDan,toRows,toCsv,decodeDanBuffer,getReperPoints,getFilmLayers} from "./parser.js";
 const $ = id => document.getElementById(id); let current = null; let currentName = "";
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function download(name, content, type) { const a=document.createElement("a"); const url=URL.createObjectURL(new Blob([content],{type})); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url); }
 
-function renderReperChart(parsed) {
+
+function renderFilmLayers(parsed) {
+  const layers = getFilmLayers(parsed);
+  const target = $("layers");
+  $("layers-meta").textContent = layers.length + " слоёв";
+  if (!layers.length) {
+    target.innerHTML = '<p class="chart-empty">Нет данных о слоях: FilmsCount не задан корректно.</p>';
+    return;
+  }
+  target.innerHTML = '<div class="layers-table-wrap"><table class="layers-table"><thead><tr><th>№</th><th>Материал</th><th>Толщина (H)</th></tr></thead><tbody>' + layers.map(layer =>
+    '<tr><td class="layer-number">' + layer.number + '</td><td>' + (layer.material === null ? '<span class="missing">— нет параметра —</span>' : esc(layer.material)) + '</td><td><code>' + (layer.thickness === null ? '<span class="missing">— нет параметра —</span>' : esc(layer.thickness)) + '</code></td></tr>'
+  ).join('') + '</tbody></table></div>';
+}
+\nfunction renderReperChart(parsed) {
   const points = getReperPoints(parsed);
   const target = $("chart");
   if (points.length < 2) {
@@ -50,6 +63,7 @@ async function openFile(file) {
   $("status").textContent=error?"Есть ошибки":warn?"Есть предупреждения":"Структура без замечаний"; $("status").className="status "+(error?"bad":warn?"warn":"good");
   $("issues").innerHTML=current.issues.length?current.issues.map(x=>`<div class="issue ${x.level}"><b>${x.level==="error"?"ОШИБКА":x.level==="warning"?"ПРЕДУПРЕЖДЕНИЕ":"ИНФО"}</b><span>${esc(x.message)}</span></div>`).join(""):'<p class="clean">Структурных замечаний не найдено.</p>';
   $("sections").innerHTML=Object.entries(current.sections).map(([name,values])=>`<details open><summary>[${esc(name)}] <span>${Object.keys(values).length} параметров</span></summary><div class="kv">${Object.entries(values).map(([k,v])=>`<div><code>${esc(k)}</code><span>${esc(v)}</span></div>`).join("")}</div></details>`).join("");
+  renderFilmLayers(current);
   renderReperChart(current);
 }
 $("file").addEventListener("change",e=>{if(e.target.files[0])openFile(e.target.files[0]);});
