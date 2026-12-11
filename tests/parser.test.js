@@ -116,16 +116,17 @@ test("regression: five-layer results file with Equivalent=0 and 200 Reper parame
   assert.match(toCsv(parsed), /"Reper","8\.000_Weight","1"/);
 });
 
-\ntest("decodes UTF-8 input without changing its text", () => {
-  const bytes = new TextEncoder().encode("[Main]\\nSpace=Воздух");
+
+test("decodes UTF-8 input without changing its text", () => {
+  const bytes = new TextEncoder().encode("[Main]\nSpace=Воздух");
   const decoded = decodeDanBuffer(bytes);
   assert.equal(decoded.encoding, "UTF-8");
-  assert.equal(decoded.text, "[Main]\\nSpace=Воздух");
+  assert.equal(decoded.text, "[Main]\nSpace=Воздух");
 });
 
 test("decodes Windows-1251 input and reports the detected encoding", () => {
   const bytes = new Uint8Array([0x5B, 0x4D, 0x61, 0x69, 0x6E, 0x5D, 0x0A, 0x53, 0x70, 0x61, 0x63, 0x65, 0x3D, 0xC2, 0xEE, 0xE7, 0xE4, 0xF3, 0xF5]);
   const decoded = decodeDanBuffer(bytes);
   assert.equal(decoded.encoding, "Windows-1251");
-  assert.equal(decoded.text, "[Main]\\nSpace=Воздух");
+  assert.equal(decoded.text, "[Main]\nSpace=Воздух");
 });
