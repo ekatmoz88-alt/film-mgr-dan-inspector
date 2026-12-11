@@ -16,7 +16,8 @@ function renderFilmLayers(parsed) {
     '<tr><td class="layer-number">' + layer.number + '</td><td>' + (layer.material === null ? '<span class="missing">— нет параметра —</span>' : esc(layer.material)) + '</td><td><code>' + (layer.thickness === null ? '<span class="missing">— нет параметра —</span>' : esc(layer.thickness)) + '</code></td></tr>'
   ).join('') + '</tbody></table></div>';
 }
-\nfunction renderReperChart(parsed) {
+
+function renderReperChart(parsed) {
   const points = getReperPoints(parsed);
   const target = $("chart");
   if (points.length < 2) {
