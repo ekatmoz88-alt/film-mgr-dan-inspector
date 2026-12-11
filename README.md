@@ -5,6 +5,7 @@ A small browser-based JavaScript utility for inspecting Film Manager `.dan` text
 ## Features
 - Detects and decodes UTF-8 and Windows-1251 (CP1251) input; both paths have automated tests.
 - Displays sections and key/value parameters.
+- Shows a layer summary (number, `MaterialN`, and `HN`) using the values exactly as stored; missing fields remain visible and no units or physical meaning are inferred.
 - Checks basic structure: `[Main]`, `[Films]`, `FilmsCount`, and indexed film fields.
 - Checks `N1..Nn` only when `Films.Equivalent=1`; checks `H1..Hn` for each declared film.
 - Builds an interactive-size SVG line chart from numeric key/value pairs in `[Reper]`; companion fields such as `_Weight` are excluded.
