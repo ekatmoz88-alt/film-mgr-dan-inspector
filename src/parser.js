@@ -109,3 +109,19 @@ export function toCsv(parsed) {
     ...toRows(parsed).map(row => [row.section, row.key, row.value].map(q).join(","))
   ].join("\r\n");
 }
+
+// Build a display-only layer summary from the indexed fields already present.
+// Values remain text: no units, conversions, or physical meaning are inferred.
+export function getFilmLayers(parsed) {
+  const films = parsed?.sections?.Films ?? {};
+  const count = parsed?.filmCount;
+  if (!Number.isInteger(count) || count < 0) return [];
+  return Array.from({ length: count }, (_, index) => {
+    const number = index + 1;
+    return {
+      number,
+      material: films["Material" + number] ?? null,
+      thickness: films["H" + number] ?? null
+    };
+  });
+}
